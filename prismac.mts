@@ -32,8 +32,8 @@ class PrismaNode extends BaseNode<PrismaNode> {
 
 	override isDestination() {
 		return this.lastCoreColor === "Supercritical"
-		// && this.storedCapacitors.length < 1
-		// && this.focusColor === "Red"
+		//&& this.storedCapacitors.length === 0
+		//&& this.focusColor === "Red"
 	}
 
 	override same(other: PrismaNode) {
@@ -113,7 +113,7 @@ class PrismaNode extends BaseNode<PrismaNode> {
 		}
 
 		yield [
-			"Stabilizer",
+			"Stab",
 			new PrismaNode(
 				PrismaNode.stabilizerRecipes[this.focusColor],
 				this.lastCoreColor,
@@ -126,7 +126,7 @@ class PrismaNode extends BaseNode<PrismaNode> {
 			&& !this.storedCapacitors.includes(this.focusColor) // Already have this one, not worth it
 		) {
 			yield [
-				"Empty capacitor",
+				"()",
 				new PrismaNode(
 					PrismaNode.capacitorChargeRecipes[this.focusColor]!,
 					this.lastCoreColor,
@@ -142,7 +142,7 @@ class PrismaNode extends BaseNode<PrismaNode> {
 			) {
 				if (thisFocusColor !== this.focusColor) continue
 				yield [
-					`${storedCapacitor} capacitor`,
+					`(${storedCapacitor[0]})`,
 					new PrismaNode(
 						nextFocusColor,
 						this.lastCoreColor,
