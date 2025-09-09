@@ -107,5 +107,5 @@ export const analyzeNode = async <N extends BaseNode<N>>(
 		await umlText.close()
 	}
 
-	return shortestPath
+	return [all, shortestPath] as const
 }

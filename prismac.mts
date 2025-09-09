@@ -163,9 +163,12 @@ using umlFile = await Deno.open("./prismac.puml", {
 	truncate: true,
 })
 
-const shortestPath = await analyzeNode(
+const [all, shortestPath] = await analyzeNode(
 	new PrismaNode("Red", "Inert", []),
 )
+
+const destinationNodes = all.filter(({ base }) => base.isDestination())
+console.log("Total of", destinationNodes.length, "reachable end configurations")
 
 const umlTextStream = new TextEncoderStream()
 umlTextStream.readable.pipeTo(umlFile.writable)
