@@ -26,14 +26,15 @@ class PrismaNode extends BaseNode<PrismaNode> {
 		public readonly focusColor: FocusColor,
 		public readonly lastCoreColor: CoreColor,
 		public readonly storedCapacitors: FocusColor[],
+		public readonly stabilizersLeft?: bigint,
 	) {
 		super()
 	}
 
 	override isDestination() {
 		return this.lastCoreColor === "Supercritical"
-		//&& this.storedCapacitors.length === 0
-		//&& this.focusColor === "Red"
+			&& this.storedCapacitors.length === 0
+			&& this.focusColor === "Red"
 	}
 
 	override same(other: PrismaNode) {
@@ -41,10 +42,11 @@ class PrismaNode extends BaseNode<PrismaNode> {
 			&& other.lastCoreColor === this.lastCoreColor
 			&& other.storedCapacitors.toSorted().toString()
 				=== this.storedCapacitors.toSorted().toString()
+			&& other.stabilizersLeft === this.stabilizersLeft
 	}
 
 	override toString() {
-		return `Focus: ${this.focusColor}\nHolding: ${this.lastCoreColor} Prismatic Core\nCapacitors: ${this.storedCapacitors}`
+		return `Focus: ${this.focusColor}\nHolding: ${this.lastCoreColor} Prismatic Core\nCapacitors: ${this.storedCapacitors}\n${this.stabilizersLeft} stabilizers left`
 	}
 
 	static readonly coreRecipes: [from: [FocusColor, CoreColor], to: [FocusColor, CoreColor]][] = [
@@ -108,18 +110,24 @@ class PrismaNode extends BaseNode<PrismaNode> {
 			fromFocus === this.focusColor && fromCore === this.lastCoreColor
 		)?.[1]
 		if (coreRecipeOutput) {
-			yield ["Core", new PrismaNode(...coreRecipeOutput, this.storedCapacitors)]
+			yield [
+				"Core",
+				new PrismaNode(...coreRecipeOutput, this.storedCapacitors, this.stabilizersLeft),
+			]
 			return
 		}
 
-		yield [
-			"Stab",
-			new PrismaNode(
-				PrismaNode.stabilizerRecipes[this.focusColor],
-				this.lastCoreColor,
-				this.storedCapacitors,
-			),
-		]
+		if (this.stabilizersLeft === undefined || this.stabilizersLeft > 0n) {
+			yield [
+				"Stab",
+				new PrismaNode(
+					PrismaNode.stabilizerRecipes[this.focusColor],
+					this.lastCoreColor,
+					this.storedCapacitors,
+					this.stabilizersLeft === undefined ? undefined : this.stabilizersLeft - 1n,
+				),
+			]
+		}
 
 		if (
 			this.focusColor in PrismaNode.capacitorChargeRecipes
@@ -131,6 +139,7 @@ class PrismaNode extends BaseNode<PrismaNode> {
 					PrismaNode.capacitorChargeRecipes[this.focusColor]!,
 					this.lastCoreColor,
 					this.storedCapacitors.concat(this.focusColor),
+					this.stabilizersLeft,
 				),
 			]
 		}
@@ -150,6 +159,7 @@ class PrismaNode extends BaseNode<PrismaNode> {
 							this.storedCapacitors.indexOf(storedCapacitor),
 							1,
 						),
+						this.stabilizersLeft,
 					),
 				]
 			}
@@ -164,7 +174,7 @@ using umlFile = await Deno.open("./prismac.puml", {
 })
 
 const [all, shortestPath] = await analyzeNode(
-	new PrismaNode("Red", "Inert", []),
+	new PrismaNode("Red", "Inert", [], 12n),
 )
 
 const destinationNodes = all.filter(({ base }) => base.isDestination())
