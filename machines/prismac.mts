@@ -1,5 +1,5 @@
-import { analyzeNode } from "./engine/analyzeNode.mts"
-import { BaseNode } from "./engine/BaseNode.mts"
+import { analyzeNode } from "../engine/analyzeNode.mts"
+import { BaseNode } from "../engine/BaseNode.mts"
 
 type FocusColor =
 	| "Red"
