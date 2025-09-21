@@ -57,7 +57,7 @@ export const analyzeNode = async <N extends BaseNode<N>>(
 		const after = all.map((node) => node.updateDistance())
 		if (before.every((n, i) => n === after[i])) break
 	}
-	console.log("Solved:", root.cachedDistance, "= max distance")
+	console.log("Solved:", root.cachedDistance, "= min distance")
 
 	const shortestPath = [root]
 	if (isFinite(root.cachedDistance)) {
